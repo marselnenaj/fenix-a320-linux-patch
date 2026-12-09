@@ -787,6 +787,27 @@ pub fn prepare_framework(
 ) -> Result<()> {
     system.prepare_clr_loader(wine)?;
     if has_framework(wine.prefix())? {
+        if !crate::clr_loader::native_loader_ready(wine.prefix()) {
+            let (name, url, expected) = DOWNLOADS[0];
+            progress(&format!("Downloading Microsoft {name}"))?;
+            let package =
+                system.download(url, &cache.join(name), expected, download::DEFAULT_LIMIT)?;
+            progress("Restoring native Microsoft .NET loader (mscoree.dll) …")?;
+            wine.reg(
+                r"HKCU\Software\Wine\DllOverrides",
+                "mscoree",
+                MSCOREE_OVERRIDE,
+                "REG_SZ",
+            )?;
+            wine.stop()?;
+            crate::clr_loader::install_native_mscoree(wine.prefix(), &package)?;
+            if !crate::clr_loader::native_loader_ready(wine.prefix()) {
+                return Err(Error::patch(
+                    "Native Microsoft .NET CLR loader (mscoree.dll) could not be restored.",
+                ));
+            }
+            return progress("Restored native Microsoft .NET loader (mscoree.dll).");
+        }
         return progress("Microsoft .NET Framework 4.8 is already installed.");
     }
     let mut packages = Vec::new();
@@ -860,6 +881,16 @@ pub fn prepare_framework(
         return Err(Error::patch(
             "Microsoft .NET Framework 4.8 was not detected after setup.",
         ));
+    }
+    if !crate::clr_loader::native_loader_ready(wine.prefix()) {
+        progress("Restoring native Microsoft .NET loader (mscoree.dll) …")?;
+        wine.stop()?;
+        crate::clr_loader::install_native_mscoree(wine.prefix(), &packages[0])?;
+        if !crate::clr_loader::native_loader_ready(wine.prefix()) {
+            return Err(Error::patch(
+                "Native Microsoft .NET CLR loader (mscoree.dll) could not be restored.",
+            ));
+        }
     }
     Ok(())
 }
