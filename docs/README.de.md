@@ -22,9 +22,15 @@ für dessen Xbox-PC-Versionen oder den separaten Installer für
 **Steam-MSFS 2020 und 2024**. Installation, Anmeldung und Aktivierung erfolgen
 mit der offiziellen Fenix-Software.
 
-**Aktuelles Release: [0.1.6](https://github.com/marselnenaj/fenix-a320-linux-patch/releases/tag/v0.1.6).**
+**Aktuelles Release: [0.1.7](https://github.com/marselnenaj/fenix-a320-linux-patch/releases/tag/v0.1.7).**
 Installer und Linux-Start-/Display-Helfer sind eigenständige Rust-Programme
 und benötigen keine Python-Laufzeit.
+
+**Neu in 0.1.7:** Erkennt, wenn Wine/Proton `system32/mscoree.dll` oder
+`syswow64/mscoree.dll` durch Builtin-/Placeholder-Stubs ersetzt hat, und stellt
+Microsofts native, SHA-256-geprüfte `mscoree.dll` bei Einrichtung und Updates
+direkt aus dem gepinnten .NET-Framework-4.0-Paket wieder her (analog zu
+Flightdeck 0.3.15 / Issue #34).
 
 **Neu in 0.1.6:** Ein fehlgeschlagenes Patch-Update in Flightdeck lässt den
 installierten Patch nutzbar und kann einfach wiederholt werden, statt Restore zu

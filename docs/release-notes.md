@@ -1,3 +1,19 @@
+# 0.1.7 — native CLR loader restoration, 9 December 2026
+
+- Detect when Wine/Proton has overwritten `drive_c/windows/system32/mscoree.dll`
+  or `drive_c/windows/syswow64/mscoree.dll` with Wine builtin or placeholder
+  DLLs (or symlinks / wrong PE architecture) while .NET Framework 4.8 is
+  otherwise installed.
+- Restore Microsoft's native 64-bit and 32-bit `mscoree.dll` directly from the
+  pinned `dotNetFx40_Full_x86_x64.exe` package in pure Rust (embedded 7z SFX ->
+  uncompressed `netfx_Core.mzz` CAB) with SHA-256 verification of both the
+  installer package and the extracted DLLs, without running external unpackers
+  or reinstalling .NET Framework from scratch.
+- Prevents FenixSystem / FenixBootstrap from silently falling back to Wine Mono
+  under `mscoree=native,builtin` after Wine/Proton prefix refreshes.
+- Matches Flightdeck 0.3.15 (Flightdeck issue #34). Wine and DXVK overlay
+  payloads remain unchanged.
+
 # 0.1.6 — recoverable patch updates, 13 November 2026
 
 - A failed update of the Flightdeck patch no longer leaves the installation in
